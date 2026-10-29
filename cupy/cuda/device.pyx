@@ -61,8 +61,18 @@ cdef class Handle:
             self._destroy_func(self.handle)
 
 
+cdef object _cublas_create = None
+cdef object _cublas_destroy = None
+
+
 cpdef intptr_t get_cublas_handle() except? 0:
-    return _get_device().cublas_handle
+    global _cublas_create, _cublas_destroy
+    if _cublas_create is None:
+        from cupy_backends.cuda.libs import cublas
+        _cublas_create = cublas.create
+        _cublas_destroy = cublas.destroy
+    return _get_device()._get_handle_impl(
+        'cublas_handles', _cublas_create, _cublas_destroy)
 
 
 cpdef intptr_t get_cusolver_handle() except? 0:
@@ -234,6 +244,9 @@ cdef class Device:
             runtime.setDevice(prev_device)
 
     def _get_handle(self, name, create_func, destroy_func):
+        return self._get_handle_impl(name, create_func, destroy_func)
+
+    cdef _get_handle_impl(self, name, create_func, destroy_func):
         handles = getattr(_thread_local, name, None)
         if handles is None:
             handles = {}

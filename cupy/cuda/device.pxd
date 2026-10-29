@@ -20,5 +20,6 @@ cdef class Device:
         public int id
         list _device_stack
 
+    cdef _get_handle_impl(self, name, create_func, destroy_func)
     cpdef use(self)
     cpdef synchronize(self)
