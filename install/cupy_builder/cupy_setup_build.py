@@ -339,6 +339,9 @@ def make_extensions(ctx: Context, compiler, use_cython):
     settings['define_macros'].append(
         ('NPY_TARGET_VERSION', 'NPY_2_0_API_VERSION'))
 
+    settings['define_macros'].append(('Py_LIMITED_API', '0x030B0000'))
+    settings['define_macros'].append(('CYTHON_LIMITED_API', '1'))
+
     if ctx.linetrace:
         settings['define_macros'].append(('CYTHON_TRACE', '1'))
         settings['define_macros'].append(('CYTHON_TRACE_NOGIL', '1'))
@@ -433,6 +436,9 @@ def make_extensions(ctx: Context, compiler, use_cython):
             # extensions use /MD; don't pull in the static CRT (LNK4098).
             link_args.append('/NODEFAULTLIB:LIBCMT')
 
+        if not use_hip and compiler.compiler_type == 'unix':
+            compile_args.append('-fpermissive')
+
         if module['name'] == 'cusolver':
             # openmp is required for cusolver
             if use_hip:
@@ -490,7 +496,8 @@ def make_extensions(ctx: Context, compiler, use_cython):
                 args.append(ldflag)
 
             sources = module_extension_sources(f, use_cython)
-            extension = setuptools.Extension(name, sources, **s_file)
+            extension = setuptools.Extension(
+                name, sources, py_limited_api=True, **s_file)
             ret.append(extension)
 
     if ctx.dev_configure_cache:

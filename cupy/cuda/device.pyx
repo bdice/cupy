@@ -1,4 +1,5 @@
 # distutils: language = c++
+# cython: binding=True
 
 import threading
 

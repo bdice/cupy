@@ -148,5 +148,6 @@ setup(
     extras_require=optional_dependencies,
     zip_safe=False,
     ext_modules=ext_modules,
+    options={'bdist_wheel': {'py_limited_api': 'cp311'}},
     cmdclass={'build_ext': cupy_builder._command.custom_build_ext},
 )
