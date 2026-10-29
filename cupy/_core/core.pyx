@@ -1,5 +1,4 @@
 # distutils: language = c++
-# cython: binding=True
 
 import contextlib
 import functools
@@ -1812,6 +1811,7 @@ cdef class _ndarray_base:
             'Implicit conversion to a NumPy array is not allowed. '
             'Please use `.get()` to construct a NumPy array explicitly.')
 
+    @cython.binding(True)
     @classmethod
     def __class_getitem__(cls, tuple item):
         from types import GenericAlias
