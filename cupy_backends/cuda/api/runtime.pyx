@@ -47,7 +47,11 @@ cdef class MemPoolProps:
 # Thread-local storage
 ###############################################################################
 
-cdef object _thread_local = _threading.local()
+class _Local(_threading.local):
+    tls = None
+
+
+cdef object _thread_local = _Local()
 
 
 cdef class _ThreadLocal:
@@ -60,9 +64,8 @@ cdef class _ThreadLocal:
 
     @staticmethod
     cdef _ThreadLocal get():
-        try:
-            tls = _thread_local.tls
-        except AttributeError:
+        tls = _thread_local.tls
+        if tls is None:
             tls = _thread_local.tls = _ThreadLocal()
         return <_ThreadLocal>tls
 

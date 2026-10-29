@@ -8,7 +8,11 @@ from cupy.cuda cimport graph
 from cupy import _util
 
 
-cdef object _thread_local = threading.local()
+class _Local(threading.local):
+    tls = None
+
+
+cdef object _thread_local = _Local()
 
 
 cdef class _ThreadLocal:
@@ -33,9 +37,8 @@ cdef class _ThreadLocal:
 
     @staticmethod
     cdef _ThreadLocal get():
-        try:
-            tls = _thread_local.tls
-        except AttributeError:
+        tls = _thread_local.tls
+        if tls is None:
             tls = _thread_local.tls = _ThreadLocal()
         return <_ThreadLocal>tls
 

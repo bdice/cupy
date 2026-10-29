@@ -10,7 +10,11 @@ from cupy_backends.cuda.api import runtime as runtime_module
 from cupy import _util
 
 
-cdef object _thread_local = threading.local()
+class _Local(threading.local):
+    _device_stack = None
+
+
+cdef object _thread_local = _Local()
 
 cdef dict _devices = {}
 cdef dict _compute_capabilities = {}
@@ -24,9 +28,8 @@ cdef class _ThreadLocalStack:
 
     @staticmethod
     cdef _ThreadLocalStack get():
-        try:
-            stack = _thread_local._device_stack
-        except AttributeError:
+        stack = _thread_local._device_stack
+        if stack is None:
             stack = _ThreadLocalStack()
             _thread_local._device_stack = stack
         return <_ThreadLocalStack>stack

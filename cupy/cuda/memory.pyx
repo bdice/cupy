@@ -859,15 +859,17 @@ cpdef MemoryPointer malloc_system(size_t size):
 
 
 cdef object _current_allocator = _malloc
-cdef object _thread_local = threading.local()
+
+
+class _Local(threading.local):
+    allocator = None
+
+
+cdef object _thread_local = _Local()
 
 
 def _get_thread_local_allocator():
-    try:
-        allocator = _thread_local.allocator
-    except AttributeError:
-        allocator = _thread_local.allocator = None
-    return allocator
+    return _thread_local.allocator
 
 
 def _set_thread_local_allocator(allocator):
@@ -930,10 +932,7 @@ cpdef get_allocator():
     Returns:
         function: CuPy memory allocator.
     """
-    try:
-        allocator = _thread_local.allocator
-    except AttributeError:
-        _thread_local.allocator = allocator = None
+    allocator = _thread_local.allocator
     if allocator is None:
         return _current_allocator
     else:
